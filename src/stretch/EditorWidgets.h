@@ -65,15 +65,15 @@ public:
     layout::Item it {}; String label; std::function<String(double)> fmt; bool bipolar = false; double midValue = 0.0;
     void paint(Graphics& g) override
     {
-        const auto kn = rc(it.knob).translated(-it.r.x, -it.r.y); const auto c = kn.getCentre(); const float r0 = 23.f;
+        const auto kn = rc(it.knob).translated(-it.r.x, -it.r.y); const auto c = kn.getCentre(); const float r0 = kn.getWidth() * 0.5f - 1.6f;
         const double lo = getMinimum(), hi = getMaximum(); const auto norm = [&](double v) { return (double) valueToProportionOfLength(v); };
         const float a0 = juce::degreesToRadians(-135.f), a1 = juce::degreesToRadians(135.f), av = a0 + (a1 - a0) * (float) norm(getValue()); (void) lo; (void) hi;
         juce::Path trk; trk.addCentredArc(c.x, c.y, r0, r0, 0.f, a0, a1, true); g.setColour(Colour(0xff33353d)); g.strokePath(trk, juce::PathStrokeType(3.f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         const float am = bipolar ? a0 + (a1 - a0) * (float) norm(midValue) : a0;
         if (std::fabs(av - am) > 0.01f) { juce::Path v; v.addCentredArc(c.x, c.y, r0, r0, 0.f, std::min(av, am), std::max(av, am), true); g.setColour(isMouseOverOrDragging() ? kLav : kPurple); g.strokePath(v, juce::PathStrokeType(3.f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded)); }
-        g.setGradientFill(juce::ColourGradient(Colour(0xff33363f), c.x - 6, c.y - 7, Colour(0xff23252c), c.x + 14, c.y + 14, true)); g.fillEllipse(kn);
-        g.setColour(Colour(0xff3a3d48)); g.drawEllipse(kn.reduced(0.5f), 1.f);
-        juce::Path t; t.addRoundedRectangle(-1.f, -19.f, 2.f, 15.f, 1.f); g.setColour(kInk); g.fillPath(t, juce::AffineTransform::rotation(av).translated(c.x, c.y));
+        g.setGradientFill(juce::ColourGradient(Colour(0xff33363f), c.x - 6, c.y - 7, Colour(0xff23252c), c.x + 14, c.y + 14, true)); g.fillEllipse(kn.reduced(4.4f));
+        g.setColour(Colour(0xff3a3d48)); g.drawEllipse(kn.reduced(4.9f), 1.f);
+        juce::Path t; t.addRoundedRectangle(-1.f, -(r0 - 5.f), 2.f, r0 * 0.6f, 1.f); g.setColour(kInk); g.fillPath(t, juce::AffineTransform::rotation(av).translated(c.x, c.y));
         text(g, label.toUpperCase(), rc(it.kl).translated(-it.r.x, -it.r.y), font(F::label, 11.f), kDim, juce::Justification::centred, 1.5f);
         text(g, fmt ? fmt(getValue()) : String(getValue(), 2), rc(it.kv).translated(-it.r.x, -it.r.y), font(F::mono, 12.f), kPurple);
     }
@@ -84,6 +84,7 @@ class Sel : public juce::ComboBox
 {
 public:
     Sel() { setColour(ComboBox::backgroundColourId, Colour(0xff0a0a0c)); setColour(ComboBox::outlineColourId, kLine); setColour(ComboBox::textColourId, kInk); setColour(ComboBox::arrowColourId, kInk); setColour(ComboBox::focusedOutlineColourId, kPurple); }
+    void resized() override { ComboBox::resized(); for (auto* c : getChildren()) if (auto* l = dynamic_cast<juce::Label*>(c)) l->setFont(font(F::semi, 15.f)); }
 };
 
 // Wave of peaks, shared by the source and result views.

@@ -2,6 +2,7 @@
 // header with presets, sample bar, source waveform with selection handles and slice marks, slice pads, result waveform, over-time lanes,
 // stretch and playback controls, FX rack (filter, EQ, compressor, formant) and the level meter. Fixed aspect ratio, resizable from
 // every corner and edge, wood cheeks, info bubbles after 1 s, drawing paused by catui::RenderGate when the window is not in front.
+#include "../BrandHead.h"
 #include "EditorWidgets.h"
 #include "EditorPresets.h"
 #include "Studio87Link.h"
@@ -180,7 +181,7 @@ public:
     void selectLaneForTesting(int i) { if (i >= 0 && i < (int) laneTabs.size()) { laneTabs[(size_t) i]->setToggleState(true, juce::sendNotification); laneTabs[(size_t) i]->onClick(); } }
 
 private:
-    static constexpr int kBaseW = 1400, kBaseH = 940;
+    static constexpr int kBaseW = 1400, kBaseH = 908;
     StretchCatProcessor& proc; catui::CatLookAndFeel laf; juce::ComponentBoundsConstrainer constrainer; juce::ResizableBorderComponent border { this, &constrainer };
     catui::RenderGate gate; juce::TooltipWindow tooltip { this, 1000 };
     struct Content : juce::Component { StretchCatEditor& o; explicit Content(StretchCatEditor& e) : o(e) {} void paint(juce::Graphics& g) override { o.paintContent(g); } } content { *this };
@@ -188,9 +189,10 @@ private:
     sc::Btn play { "Play" }, load { "Load file" }, prev { "<" }, next { ">" }, save { "Save" }, more { "..." }, guide { "Guide" }, settings { "Settings" }, about { "About & Support" };
     sc::Btn pName { "Init" }, byTrans { "By transient" }, even { "Even" }, normalize { "Normalize" }, reverse { "Reverse" }, reset { "Reset" }, flat { "Flat" };
     std::vector<std::unique_ptr<sc::Btn>> pads, laneTabs; std::vector<std::unique_ptr<sc::Knob>> knobs;
+    // the attachments come after the controls they listen to, so they go first when the window closes
+    std::vector<std::unique_ptr<sc::Sel>> combos; std::vector<std::unique_ptr<sc::Btn>> toggles;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt; std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> buttonAtt;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment>> comboAtt;
-    std::vector<std::unique_ptr<sc::Sel>> combos; std::vector<std::unique_ptr<sc::Btn>> toggles;
     sc::Sel linkBox, rootBox, *modeBox = nullptr; sc::Presets presets; int shownRev = -1; bool sizeLabelDirty = true, wasPlaying = false; int lastPads = -1; juce::String shownInfo;
     std::unique_ptr<juce::FileChooser> chooser; juce::uint32 lastTick = 0;
 
@@ -331,13 +333,13 @@ void StretchCatEditor::paintContent(juce::Graphics& g)
     g.fillAll(kPanel); g.setGradientFill(juce::ColourGradient(Colour(0xff1e1f23), W / 2, 0.f, kPanel, W / 2, 560.f, true)); g.fillRect(0.f, 0.f, W, H);
     auto box = [&](const Rc& r, Colour bg) { g.setColour(bg); g.fillRoundedRectangle(rc(r), 4.f); g.setColour(kLine); g.drawRoundedRectangle(rc(r).reduced(0.5f), 4.f, 1.f); };
     box(rig, kPanel2); box(ctlBox, kPanel2); box(rackcol, kPanel2);
-    g.setColour(kLine); g.drawHorizontalLine((int) (header.y + header.h), header.x, header.x + header.w); g.drawHorizontalLine((int) foot.y - 1, foot.x, foot.x + foot.w);
-    catui::drawCatHead(g, rc(brandSvg), kInk, kPanel);
+    g.setColour(kLine); g.drawHorizontalLine((int) (header.y + header.h), header.x, header.x + header.w);
+    drawBrandHead(g, rc(brandSvg).expanded(3.f));
     text(g, "STRETCH CAT SAMPLER", { layout::brandName.x, layout::brandName.y, 420.f, layout::brandName.h }, font(F::bold, 30.f), kInk, juce::Justification::centredLeft, 3.f);
     text(g, "STUDIO 87", rc(brandSub), font(F::semi, 12.f), kYellow, juce::Justification::centredLeft, 3.6f);
     // mode tabs: Stretch Sampler is this plugin; the two effects are on the roadmap
     const char* tabName[3] = { "STRETCH SAMPLER", "STRETCH FX", "TRACK EFFECT" };
-    const char* tabSub[3] = { "instrument, VST3 and Standalone", "effect: planned, see the roadmap", "effect: engine built, plugin planned" };
+    const char* tabSub[3] = { "instrument, VST3 and Standalone", "effect: planned, see the roadmap", "its own plugin, installed with this one" };
     for (int i = 0; i < 3; ++i)
     {
         const bool on = i == 0; g.setColour(on ? kPressed : Colour(0xff17181c)); g.fillRoundedRectangle(rc(modeTab[i]), 3.f); g.setColour(on ? kPurple : kLine); g.drawRoundedRectangle(rc(modeTab[i]).reduced(0.5f), 3.f, 1.f);
@@ -366,8 +368,6 @@ void StretchCatEditor::paintContent(juce::Graphics& g)
     const String ana = proc.hasSource() ? proc.sourceName() + String::fromUTF8("   \xc2\xb7   ") + String(proc.sourceSeconds(), 1) + " s" : "No sound loaded. Press Load file.";
     text(g, ana, rc(anaInfo), font(F::label, 12.f), kDim, juce::Justification::centredRight, 0.5f);
     text(g, lenText(), rc(find("lenInfo").r), font(F::mono, 12.f), kYellow, juce::Justification::centredLeft);
-    text(g, String::fromUTF8("STUDIO 87  \xc2\xb7  STRETCH CAT"), rc(footL), font(F::label, 12.f), kDim, juce::Justification::centredLeft, 1.9f);
-    text(g, "WINDOW " + String(juce::roundToInt(100.f * scale())) + " %", rc(sizeT), font(F::label, 12.f), kDim, juce::Justification::centredRight, 1.9f);
 }
 
 void StretchCatEditor::showPresetMenu()

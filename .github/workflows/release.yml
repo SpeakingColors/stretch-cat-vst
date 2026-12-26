@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Publish a pre-release with this tag (for example v0.1.0). Leave empty to only build.'
+        description: 'Publish a release with this tag (for example v0.1.0). Leave empty to only build.'
         required: false
         default: ''
       skip_macos:
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos
-          path: "*.pkg"
+          path: "${{ env.NAME }}-macOS.pkg"
 
   linux-native:
     runs-on: ubuntu-24.04
@@ -214,7 +214,7 @@ jobs:
           if ls parts/macos/*.pkg >/dev/null 2>&1; then cp parts/macos/*.pkg "$d/macos/"; else rmdir "$d/macos"; echo "macOS was skipped in this run" > "$d/NO-MACOS.txt"; fi
           cp parts/linux-native/* parts/flatpak-*/* parts/linux-setup/* "$d/linux/"
           chmod +x "$d/linux/$NAME-Setup"      # artifacts lose this; zip keeps it, and so does extracting on Linux
-          cp parts/manual/*.pdf "$d/"; cp LICENSE "$d/"
+          cp parts/manual/*.pdf "$d/"; cp LICENSE LOGO.txt "$d/"
           cp packaging/INSTALL.txt "$d/INSTALL.txt"
           (cd "$d" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum > SHA256SUMS)
           zip -r "$d.zip" "$d"
@@ -234,5 +234,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then gh release upload "$TAG" "$ZIP" --clobber
-          else gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --prerelease --title "$PRODUCT $TAG (test build)" --notes "Test build."; fi
-          if [ -f release/NOTES.md ]; then gh release edit "$TAG" --notes-file release/NOTES.md; fi
+          else gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --latest --title "$PRODUCT $TAG" --notes "Test build."; fi
+          if [ -f release/NOTES.md ]; then gh release edit "$TAG" --prerelease=false --latest --title "$PRODUCT $TAG" --notes-file release/NOTES.md; fi

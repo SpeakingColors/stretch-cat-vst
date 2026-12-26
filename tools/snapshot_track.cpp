@@ -73,7 +73,7 @@ int main(int argc, char** argv)
     run(p, pos, (int) (sr * 7.0 / 256.0), nullptr, nullptr, sr);
     if (auto* q = p.apvts.getParameter("hold")) q->setValueNotifyingHost(1.f);
     run(p, pos, 60, nullptr, nullptr, sr);
-    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor()); ed->setSize(juce::roundToInt(1400 * sc), juce::roundToInt(830 * sc));
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor()); ed->setSize(juce::roundToInt(1400 * sc), juce::roundToInt(798 * sc));
     juce::MessageManager::getInstance()->runDispatchLoopUntil(400);
     juce::Image img = ed->createComponentSnapshot(ed->getLocalBounds(), false, 1.0f);
     juce::File out(argv[1]); out.deleteFile(); juce::FileOutputStream os(out); juce::PNGImageFormat().writeImageToStream(img, os);

@@ -13,7 +13,7 @@ Sampler with time stretch, for VST3 and standalone: change the speed without cha
 **Manual:** [PDF, opens in the browser](https://github.com/SpeakingColors/stretch-cat-vst/blob/main/docs/stretch-cat-vst-manual.pdf)
 
 ## Status
-Early test build (0.3). Two plugins come in one download: **Stretch Cat** (sampler) and **Stretch Cat Track Effect** (effect: listens to your track, HOLD freezes the last moments and repeats them as grains). What exists today:
+Two plugins come in one download: **Stretch Cat** (sampler) and **Stretch Cat Track Effect** (effect: listens to your track, HOLD freezes the last moments and repeats them as grains). What exists today:
 - A tested pure C++ engine (`src/core`): the stretch engine from the [mockup](docs/mockup/) (grains aligned by correlation, modes Beats, Tones, Texture, Re-Pitch, Complex, Formant+, speed, pitch and formant lanes over time), transient slicing, an 8 voice sampler with slices, a real formant shift, the filter / EQ / compressor rack, and the track effect engine (`TrackFx.h`: ring buffer, HOLD, grains).
 - Rendering runs on a background thread and is swapped in lock free with a 20 ms crossfade. Changes that need a new render are not instant (see the manual).
 - The JUCE plugin (`src/stretch`) with a real cat-ui window built from the mockup layout: wood cheeks, resizable at a fixed aspect, source and result waveforms, slice marks and pads, over-time lanes, FX rack, dB meter, presets, help on hover.

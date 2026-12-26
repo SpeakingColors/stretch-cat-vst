@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
-project(stretchcat VERSION 0.3.1 LANGUAGES C CXX)
+project(stretchcat VERSION 0.3.2 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
     GIT_TAG 8.0.16-security GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(juce)
-FetchContent_Declare(cat_ui GIT_REPOSITORY https://github.com/SpeakingColors/cat-ui GIT_TAG ba762e1755bbabd6847076e26c5ed7a9c5d6c76d)
+FetchContent_Declare(cat_ui GIT_REPOSITORY https://github.com/SpeakingColors/cat-ui GIT_TAG 1d4a178495bd60867160cf737dfc72992dc78658)
 FetchContent_MakeAvailable(cat_ui)
 
 juce_add_binary_data(StretchCatAssets SOURCES
@@ -18,6 +18,7 @@ juce_add_plugin(StretchCat
     PLUGIN_CODE Stct
     FORMATS VST3 Standalone
     PRODUCT_NAME "Stretch Cat"
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/stretchcat-512.png" ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/stretchcat-256.png"
     IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE)
 target_sources(StretchCat PRIVATE src/Plugins.cpp src/stretch/StretchCat.cpp src/stretch/StretchCatEditor.cpp)
 target_include_directories(StretchCat PRIVATE src)
@@ -32,6 +33,7 @@ juce_add_plugin(StretchCatTrack
     PLUGIN_CODE Sttr
     FORMATS VST3
     PRODUCT_NAME "Stretch Cat Track Effect"
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/stretchcat-512.png" ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icon/stretchcat-256.png"
     IS_SYNTH FALSE NEEDS_MIDI_INPUT FALSE)
 target_sources(StretchCatTrack PRIVATE src/PluginsTrack.cpp src/trackfx/TrackFxProcessor.cpp src/trackfx/TrackFxEditor.cpp)
 target_include_directories(StretchCatTrack PRIVATE src)

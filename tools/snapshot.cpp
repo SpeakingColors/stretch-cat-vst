@@ -96,7 +96,7 @@ int main(int argc, char** argv)
     proc.loadFile(makeTestWav()); waitRender(proc); proc.slicesEven();
     proc.setReal("fo", 1.f); proc.setReal("fc", 3500.f);
     std::unique_ptr<juce::AudioProcessorEditor> ed(proc.createEditor());
-    ed->setSize(juce::roundToInt(1400 * sc), juce::roundToInt(940 * sc));
+    ed->setSize(juce::roundToInt(1400 * sc), juce::roundToInt(908 * sc));
     if (pad >= 0) proc.triggerSlice(pad, true); else proc.triggerPlay(true);
     waitRender(proc); runBlocks(proc, 60);
     stretchCatEditorTestHook(ed.get(), dialog, lane);

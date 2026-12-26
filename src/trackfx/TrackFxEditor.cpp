@@ -2,6 +2,7 @@
 // mockup's (read from the page with Playwright: canvas 1312 x 400, four boxes of 322 x 255, knobs 84 x 77, same colours and fonts).
 // The mockup's mode tabs, sample rig and presets belong to the sampler and are left out; the host saves and loads presets.
 // Fixed aspect ratio, resizable from every corner and edge, wood cheeks, info bubbles after 1 s, drawing paused by catui::RenderGate.
+#include "../BrandHead.h"
 #include "../stretch/EditorWidgets.h"
 #include "../stretch/Studio87Link.h"
 #include "TrackFxProcessor.h"
@@ -14,10 +15,10 @@
 namespace
 {
 using namespace sc;
-constexpr float kPanelW = 1340.f, kH = 830.f, kCheek = 30.f;
-constexpr int kBaseW = 1400, kBaseH = 830;
+constexpr float kPanelW = 1340.f, kH = 798.f, kCheek = 30.f;
+constexpr int kBaseW = 1400, kBaseH = 798;
 const layout::Rc kCanvas { 14.f, 77.f, 1312.f, 400.f }, kMeterR { 14.f, 748.f, 1312.f, 40.f }, kHeader { 14.f, 10.f, 1312.f, 57.f }, kFoot { 14.f, 798.f, 1312.f, 23.f };
-const float kBoxX[4] = { 14.f, 344.f, 674.f, 1004.f }; constexpr float kBoxY = 485.f, kBoxW = 322.f, kBoxH = 255.f;
+const float kBoxX[4] = { 14.f, 344.f, 674.f, 1004.f }; constexpr float kBoxY = 485.f, kBoxW = 322.f, kBoxH = 240.f;
 const char* kBoxName[4] = { "Time", "Grains", "Effects", "Transients" };
 
 // ---- the 8 second history with the held part, as the mockup's canvas
@@ -137,7 +138,7 @@ public:
         { auto [x, y] = box(0, 188.5f, 28.f); addKnob("start", "Start", x, y, ms0, "Where the held part begins, measured back from the moment you press HOLD (0 = now, up to 8 s back)."); }
         { auto [x, y] = box(0, 9.f, 113.f); addKnob("len", "Length", x, y, ms0, "Length of the held part."); }
         { auto [x, y] = box(0, 101.f, 113.f); addKnob("speed", "Speed", x, y, [](double v) { return "x" + String(v, 2); }, "How fast the playhead moves through the held part. Slow gives a freeze, fast a stutter. The pitch stays the same."); }
-        { auto [x, y] = box(0, 9.f, 198.f); keyBox.setBounds(irc({ x, y + 16.f, 156.f, 32.f })); for (int q = 24; q >= -24; --q) keyBox.addItem(keyText(q), 100 + q);
+        { auto [x, y] = box(0, 9.f, 186.f); keyBox.setBounds(irc({ x, y + 16.f, 156.f, 32.f })); for (int q = 24; q >= -24; --q) keyBox.addItem(keyText(q), 100 + q);
           content.addAndMakeVisible(keyBox); keyBox.setTooltip("Transposes the grains in semitones, like a playback speed change of each grain, so the grain length changes with it.");
           keyCaption = { x, y, 156.f, 14.f }; keyAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(proc.apvts, "key", keyBox); }
         // Grains
@@ -200,7 +201,7 @@ private:
     {
         g.fillAll(kBg); g.setColour(kPanel); g.fillRect(0.f, 0.f, kPanelW, kH);
         // header: logo and name as the mockup's brand
-        catui::drawCatHead(g, rc({ 14.f, 14.f, 38.f, 38.f }), kInk, kPanel);
+        drawBrandHead(g, rc({ 11.f, 11.f, 44.f, 44.f }));
         text(g, "Stretch Cat Track Effect", { 62.f, 10.f, 500.f, 34.f }, font(F::bold, 28.f), kInk, juce::Justification::left, 1.f);
         text(g, "STUDIO 87", { 62.f, 42.f, 294.f, 14.f }, font(F::label, 11.f), kDim, juce::Justification::left, 2.f);
         text(g, "effect: hold and repeat", { 560.f, 24.f, 400.f, 20.f }, font(F::label, 14.f), kLav, juce::Justification::left, 1.f);
@@ -211,9 +212,7 @@ private:
         }
         text(g, "KEY TO (PITCH)", rc(keyCaption), font(F::label, 11.f), kDim, juce::Justification::left, 1.5f);
         text(g, "MODE", rc(modeCaption), font(F::label, 11.f), kDim, juce::Justification::left, 1.5f);
-        text(g, "OUTPUT LEVEL, dB", { 14.f, 730.f, 200.f, 14.f }, font(F::label, 11.f), kDim, juce::Justification::left, 1.5f);
-        text(g, u8("Studio 87 \xc2\xb7 Stretch Cat Track Effect v") + String(JucePlugin_VersionString) + u8("  \xc2\xb7  latency 0 samples"), { 14.f, 802.f, 800.f, 14.f }, font(F::label, 12.f), kDim, juce::Justification::left, 0.5f);
-        text(g, "Window " + String(juce::roundToInt(scale() * 100.f)) + " %", { 1224.f, 802.f, 100.f, 14.f }, font(F::label, 12.f), kDim, juce::Justification::right, 0.5f);
+        text(g, "OUTPUT LEVEL, dB", { 14.f, 731.f, 200.f, 14.f }, font(F::label, 11.f), kDim, juce::Justification::left, 1.5f);
     }
     void showAbout()
     {
