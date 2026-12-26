@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(stretchcat VERSION 0.3.0 LANGUAGES C CXX)
+project(stretchcat VERSION 0.3.1 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
@@ -51,6 +51,6 @@ if(SC_BUILD_SNAPSHOT)
     juce_add_console_app(StretchCatTrackSnapshot PRODUCT_NAME "StretchCatTrackSnapshot")
     target_sources(StretchCatTrackSnapshot PRIVATE tools/snapshot_track.cpp src/trackfx/TrackFxProcessor.cpp src/trackfx/TrackFxEditor.cpp)
     target_include_directories(StretchCatTrackSnapshot PRIVATE src)
-    target_compile_definitions(StretchCatTrackSnapshot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="StretchCatTrack" JucePlugin_VersionString="0.3.0")
+    target_compile_definitions(StretchCatTrackSnapshot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1 JUCE_MODAL_LOOPS_PERMITTED=1 JucePlugin_Name="StretchCatTrack" JucePlugin_VersionString="0.3.1")
     target_link_libraries(StretchCatTrackSnapshot PRIVATE StretchCatAssets cat_ui juce::juce_audio_utils juce::juce_audio_formats juce::juce_dsp juce::juce_recommended_config_flags)
 endif()
